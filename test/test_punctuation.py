@@ -492,7 +492,7 @@ def test_espeak_context_language_switch(caplog):
         'lə (en)fʊtbɔːl(fr) ']
     messages = [msg[2] for msg in caplog.record_tuples]
     assert (
-        '3 utterances containing language switches on lines 2, 3, 4'
+        '2 utterances containing language switches on lines 1, 2'
         in messages)
 
 

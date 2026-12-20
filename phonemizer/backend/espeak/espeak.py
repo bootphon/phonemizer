@@ -21,7 +21,8 @@ from typing import Optional, Tuple, List, Union, Pattern
 
 from phonemizer.backend.espeak.base import BaseEspeakBackend
 from phonemizer.backend.espeak.language_switch import (
-    get_language_switch_processor, LanguageSwitch, BaseLanguageSwitch)
+    get_language_switch_processor, LanguageSwitch, BaseLanguageSwitch,
+    RemoveUtterances)
 from phonemizer.backend.espeak.words_mismatch import (
     get_words_mismatch_processor, WordMismatch, BaseWordsMismatch)
 from phonemizer.backend.espeak.wrapper import EspeakWrapper
@@ -161,10 +162,24 @@ class EspeakBackend(BaseEspeakBackend):
         text = phonemized[0]
         switches = phonemized[1]
 
+        # When preserving the punctuation, the switches are found on the
+        # chunks: report them on the input lines, and with the
+        # 'remove-utterance' policy remove the whole lines, not only the
+        # chunks with a switch.
+        if self._preserve_punctuation:
+            lines = [
+                num for num, parts in enumerate(punctuation_marks[0], start=1)
+                for part in parts if isinstance(part, int)]
+            switches = sorted({lines[num - 1] for num in switches})
+
         self._words_mismatch.count_phonemized(text, separator)
         self._lang_switch.warning(switches)
 
         phonemized = super()._phonemize_postprocess(text, punctuation_marks, separator, strip)
+        if self._preserve_punctuation and isinstance(
+                self._lang_switch, RemoveUtterances):
+            for num in switches:
+                phonemized[num - 1] = ''
         return self._words_mismatch.process(phonemized)
 
     @staticmethod
