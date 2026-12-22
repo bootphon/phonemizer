@@ -2,6 +2,15 @@
 
 Version numbers follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **bug fixes**
+  - With `preserve_punctuation=True`, the espeak backend reports language
+    switches on the lines of the input text, and the `remove-utterance`
+    policy removes the whole line. The line numbers in the warning counted
+    the chunks between punctuation marks, and only the chunk with the switch
+    was removed. See [PR #235](https://github.com/bootphon/phonemizer/pull/235).
+
 ## phonemizer-3.6.0
 
 This release makes the espeak backend faster and, with
