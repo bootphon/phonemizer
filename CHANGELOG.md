@@ -2,6 +2,16 @@
 
 Version numbers follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **bug fixes**
+  - With `preserve_punctuation=True` and `punctuation_marks` given as a
+    regular expression, the words between two marks are pronounced together,
+    as they are when the marks are given as a string. The text used to be
+    split at every space, and each word was phonemized alone: `les amis` gave
+    `le ami` in French, and is now `lez ami`. See [PR
+    #234](https://github.com/bootphon/phonemizer/pull/234).
+
 ## phonemizer-3.6.0
 
 This release makes the espeak backend faster and, with
