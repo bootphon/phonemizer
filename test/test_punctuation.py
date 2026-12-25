@@ -237,6 +237,28 @@ def test_punctuation_marks_regex(punctuation_marks, text, expected):
         text, preserve_punctuation=True, punctuation_marks=punctuation_marks)
 
 
+def test_preserve_regex_does_not_split_on_spaces():
+    # spaces alone are not marks, as with a string of marks
+    text = 'les amis arrivent, enfin'
+    expected = (['les amis arrivent', 'enfin'], [[0, ', ', 1]])
+    assert Punctuation(re.compile(r'[,.]')).preserve(text) == expected
+    assert Punctuation(',.').preserve(text) == expected
+
+
+@pytest.mark.parametrize('lang, text', [
+    ('en-us', 'I want to go there, now.'),
+    ('fr-fr', 'les amis arrivent, enfin'),
+])
+def test_punctuation_marks_regex_in_context(lang, text):
+    # the words between two marks are phonemized together: "to" keeps its
+    # weak form and "les amis" its liaison, as with the marks as a string
+    assert phonemize(
+        text, language=lang, preserve_punctuation=True,
+        punctuation_marks=re.compile(r'[,.]')) == phonemize(
+        text, language=lang, preserve_punctuation=True,
+        punctuation_marks=',.')
+
+
 def test_marks_getter_with_regex():
     marks_re = re.compile(r"[^a-zA-Z0-9]")
     punct = Punctuation(marks_re)

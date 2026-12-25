@@ -78,9 +78,10 @@ class Punctuation:
     def marks(self, value: Union[str, Pattern]):
         if isinstance(value, Pattern):
             # catch the pattern surrounded by zero or more spaces on either
-            # side. An empty pattern matches nothing rather than empty strings.
+            # side, as for a string of marks: spaces alone are not marks. An
+            # empty pattern matches nothing rather than empty strings.
             self._marks_re = re.compile(
-                r'((' + value.pattern + r')|\s)+' if value.pattern else r'(?!)')
+                r'(\s*(?:' + value.pattern + r')+\s*)+' if value.pattern else r'(?!)')
             self._marks = None
         elif isinstance(value, str):
             self._marks = ''.join(set(value))
