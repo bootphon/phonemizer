@@ -130,6 +130,41 @@ def test_language_switch_remove_utterance(caplog, langswitch_text, njobs):
 @pytest.mark.skipif(
     not EspeakBackend.is_espeak_ng(),
     reason='language switch only exists for espeak-ng')
+@pytest.mark.parametrize('njobs', [1, 3])
+@pytest.mark.parametrize('policy, expected', [
+    ('keep-flags', [
+        'bɔ̃ʒuʁ, mez ami', 'ʒɛm lə (en)fʊtbɔːl(fr)',
+        'lə ʃa, lə ʃjɛ̃, lə (en)fʊtbɔːl(fr)', 'il plø']),
+    ('remove-utterance', ['bɔ̃ʒuʁ, mez ami', '', '', 'il plø'])])
+def test_language_switch_preserve_punctuation(caplog, njobs, policy, expected):
+    # the switches are found on the chunks between punctuation marks, they are
+    # reported and removed on the input lines
+    text = [
+        'bonjour, mes amis',
+        "j'aime le football",
+        'le chat, le chien, le football',
+        'il pleut']
+    backend = EspeakBackend(
+        'fr-fr', language_switch=policy, preserve_punctuation=True)
+    out = backend.phonemize(
+        text, separator=Separator(), strip=True, njobs=njobs)
+    assert out == expected
+
+    messages = [msg[2] for msg in caplog.record_tuples]
+    if policy == 'keep-flags':
+        assert (
+            '2 utterances containing language switches on lines 2, 3'
+            in messages)
+    else:
+        assert (
+            'removed 2 utterances containing language switches '
+            '(applying "remove-utterance" policy)'
+            in messages)
+
+
+@pytest.mark.skipif(
+    not EspeakBackend.is_espeak_ng(),
+    reason='language switch only exists for espeak-ng')
 @pytest.mark.parametrize(
     'policy', ('keep-flags', 'remove-flags', 'remove-utterance'))
 def test_no_switch(policy, caplog):
